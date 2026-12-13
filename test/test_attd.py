@@ -139,9 +139,10 @@ class TestAttributeDict:
         assert self.ad.test.nested == 1
 
     def test_from_json(self):
-        test = AttributeDict.from_json('{"test": 1}')
+        test = AttributeDict.from_json('{"test": [{"nested": 1}]}')
         assert isinstance(test, AttributeDict)
-        assert test == {"test": 1}
+        assert test == {"test": [{"nested": 1}]}
+        assert test.test[0].nested == 1
 
     def test_to_json(self):
         self.ad.test = 1

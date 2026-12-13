@@ -111,6 +111,13 @@ class AttributeDict(dict):
 
     @classmethod
     def from_json(cls, string, **kwargs):
+        def wrap(obj):
+            # Called innermost first, so nested objects are
+            # already wrapped and need no coercion.
+            new = dict.__new__(cls)
+            dict.update(new, obj)
+            return new
+        kwargs.setdefault("object_hook", wrap)
         obj = json.loads(string, **kwargs)
         if not isinstance(obj, dict):
             raise TypeError("Not a dictionary")
