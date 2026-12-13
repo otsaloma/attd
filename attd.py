@@ -54,10 +54,12 @@ class AttributeDict(dict):
     def __copy__(self):
         return self.copy()
 
-    def __deepcopy__(self, memo=None):
-        # deepcopying via a plain dict is a lot faster due to some
-        # dict-specific optimizations that are not in use with subclasses.
-        return self.__class__(copy.deepcopy(dict(self)))
+    def __deepcopy__(self, memo):
+        new = dict.__new__(self.__class__)
+        memo[id(self)] = new
+        for key, value in self.items():
+            dict.__setitem__(new, key, copy.deepcopy(value, memo))
+        return new
 
     def __delattr__(self, name):
         try:
