@@ -1,3 +1,7 @@
+# PENDING: attd 1.2
+
+- Speed up `from_json` and deepcopying
+
 # 2026-11-20: attd 1.1
 
 - Add support for `|` and `|=` operators
