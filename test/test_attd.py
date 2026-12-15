@@ -43,6 +43,15 @@ class TestAttributeDict:
         assert self.ad.test == 1
         assert self.ad.test is self.ad["test"]
 
+    def test___init___nested(self):
+        s = {1, 2}
+        test = AttributeDict(a=[{"b": 1}], c=({"d": [{"e": 1}]},), s=s)
+        assert test.a[0].b == 1
+        assert isinstance(test.c, tuple)
+        assert test.c[0].d[0].e == 1
+        assert test.s == s
+        assert test.s is not s
+
     def test___ior__(self):
         self.ad |= {"test": {"nested": 1}}
         assert self.ad.test.nested == 1
@@ -112,13 +121,21 @@ class TestAttributeDict:
         self.ad.c = AttributeDict()
         self.ad.c.d = 1
         self.ad.c.e = "test"
+        self.ad.f = [AttributeDict(g=1)]
         adc = copy.deepcopy(self.ad)
         assert isinstance(adc, AttributeDict)
         assert isinstance(adc.c, AttributeDict)
+        assert isinstance(adc.f[0], AttributeDict)
         assert adc == self.ad
         assert adc is not self.ad
         assert adc.c == self.ad.c
         assert adc.c is not self.ad.c
+        assert adc.f[0] is not self.ad.f[0]
+
+    def test_deepcopy_recursive(self):
+        self.ad.a = self.ad
+        adc = copy.deepcopy(self.ad)
+        assert adc.a is adc
 
     def test_setdefault(self):
         self.ad.setdefault("test", 1)
