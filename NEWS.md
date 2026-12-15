@@ -1,4 +1,4 @@
-# PENDING: attd 1.2
+# 2026-12-15: attd 1.2
 
 - Speed up initialization, `from_json` and deepcopying
 

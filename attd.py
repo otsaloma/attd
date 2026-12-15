@@ -27,7 +27,7 @@ import json
 
 __all__ = ("AttributeDict", "FallbackAttributeDict")
 
-__version__ = "1.1"
+__version__ = "1.2"
 
 CONTAINERS = (dict, list, tuple, set)
 
