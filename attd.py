@@ -46,7 +46,11 @@ class AttributeDict(dict):
             # ensure that we have attribute access.
             return value
         if isinstance(value, dict):
-            return self.__class__(value)
+            new = dict.__new__(self.__class__)
+            dict.update(new, {
+                k: self.__coerce(v) if isinstance(v, (dict, list, tuple, set)) else v
+                for k, v in value.items()})
+            return new
         if isinstance(value, (list, tuple, set)):
             return type(value)(map(self.__coerce, value))
         return value
