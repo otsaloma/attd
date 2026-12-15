@@ -29,6 +29,8 @@ __all__ = ("AttributeDict", "FallbackAttributeDict")
 
 __version__ = "1.1"
 
+CONTAINERS = (dict, list, tuple, set)
+
 class AttributeDict(dict):
 
     """Dictionary with attribute access to keys."""
@@ -36,7 +38,7 @@ class AttributeDict(dict):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for key, value in self.items():
-            if not isinstance(value, (dict, list, tuple, set)): continue
+            if not isinstance(value, CONTAINERS): continue
             super().__setitem__(key, self.__coerce(value))
 
     def __coerce(self, value):
@@ -48,11 +50,24 @@ class AttributeDict(dict):
         if isinstance(value, dict):
             new = dict.__new__(self.__class__)
             dict.update(new, {
-                k: self.__coerce(v) if isinstance(v, (dict, list, tuple, set)) else v
+                k: self.__coerce(v)
+                if isinstance(v, CONTAINERS) else v
                 for k, v in value.items()})
             return new
-        if isinstance(value, (list, tuple, set)):
-            return type(value)(map(self.__coerce, value))
+        if isinstance(value, list):
+            return [
+                self.__coerce(x)
+                if isinstance(x, CONTAINERS)
+                else x for x in value]
+        if isinstance(value, tuple):
+            return tuple(
+                self.__coerce(x)
+                if isinstance(x, CONTAINERS)
+                else x for x in value)
+        if isinstance(value, set):
+            # Sets can't contain dicts, which are unhashable,
+            # so there's nothing to coerce, only copy.
+            return set(value)
         return value
 
     def __copy__(self):
