@@ -93,6 +93,7 @@ class TestAttributeDict:
         self.ad.c = AttributeDict()
         self.ad.c.d = 1
         self.ad.c.e = "test"
+        self.ad.f = [1, 2]
         adc = self.ad.copy()
         assert isinstance(adc, AttributeDict)
         assert isinstance(adc.c, AttributeDict)
@@ -100,6 +101,7 @@ class TestAttributeDict:
         assert adc is not self.ad
         assert adc.c == self.ad.c
         assert adc.c is self.ad.c
+        assert adc.f is self.ad.f
 
     def test_copy_copy(self):
         self.ad.a = 1

@@ -107,7 +107,7 @@ class AttributeDict(dict):
         if not isinstance(other, dict):
             return NotImplemented
         new = self.__class__(other)
-        new.update(self)
+        dict.update(new, self)
         return new
 
     def __setattr__(self, name, value):
@@ -118,7 +118,9 @@ class AttributeDict(dict):
         return super().__setitem__(key, value)
 
     def copy(self):
-        return self.__class__(super().copy())
+        new = dict.__new__(self.__class__)
+        dict.update(new, self)
+        return new
 
     def setdefault(self, key, default=None):
         default = self.__coerce(default)
