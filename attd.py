@@ -29,7 +29,8 @@ __all__ = ("AttributeDict", "FallbackAttributeDict")
 
 __version__ = "1.2"
 
-CONTAINERS = (dict, list, tuple, set)
+# JSON scalars for a common-case fast path
+SCALARS = frozenset((bool, float, int, str, type(None)))
 
 class AttributeDict(dict):
 
@@ -40,7 +41,7 @@ class AttributeDict(dict):
     def __init__(self, *args, **kwargs):
         dict.__init__(self, *args, **kwargs)
         for key, value in self.items():
-            if not isinstance(value, CONTAINERS): continue
+            if type(value) in SCALARS: continue
             dict.__setitem__(self, key, self.__coerce(value))
 
     def __coerce(self, value):
@@ -51,21 +52,19 @@ class AttributeDict(dict):
             return value
         if isinstance(value, dict):
             new = dict.__new__(self.__class__)
-            dict.update(new, {
-                k: self.__coerce(v)
-                if isinstance(v, CONTAINERS) else v
-                for k, v in value.items()})
+            dict.update(new, value)
+            for k, v in value.items():
+                if type(v) in SCALARS: continue
+                dict.__setitem__(new, k, self.__coerce(v))
             return new
         if isinstance(value, list):
             return [
-                self.__coerce(x)
-                if isinstance(x, CONTAINERS)
-                else x for x in value]
+                x if type(x) in SCALARS
+                else self.__coerce(x) for x in value]
         if isinstance(value, tuple):
-            return tuple(
-                self.__coerce(x)
-                if isinstance(x, CONTAINERS)
-                else x for x in value)
+            return tuple([
+                x if type(x) in SCALARS
+                else self.__coerce(x) for x in value])
         if isinstance(value, set):
             # Sets can't contain dicts, which are unhashable,
             # so there's nothing to coerce, only copy.
@@ -116,7 +115,7 @@ class AttributeDict(dict):
         self[name] = value
 
     def __setitem__(self, key, value):
-        if isinstance(value, CONTAINERS):
+        if type(value) not in SCALARS:
             value = self.__coerce(value)
         dict.__setitem__(self, key, value)
 
@@ -128,7 +127,7 @@ class AttributeDict(dict):
     def setdefault(self, key, default=None):
         if key in self:
             return self[key]
-        if isinstance(default, CONTAINERS):
+        if type(default) not in SCALARS:
             default = self.__coerce(default)
         dict.__setitem__(self, key, default)
         return default
