@@ -142,7 +142,7 @@ class AttributeDict(dict):
         obj = json.loads(string, **kwargs)
         if not isinstance(obj, dict):
             raise TypeError("Not a dictionary")
-        return cls(obj)
+        return obj if isinstance(obj, cls) else cls(obj)
 
     def to_json(self, **kwargs):
         kwargs.setdefault("ensure_ascii", False)

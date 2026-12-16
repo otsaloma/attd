@@ -161,6 +161,12 @@ class TestAttributeDict:
         assert test == {"test": [{"nested": 1}]}
         assert test.test[0].nested == 1
 
+    def test_from_json_object_hook(self):
+        test = AttributeDict.from_json(
+            '{"test": {"nested": 1}}', object_hook=dict)
+        assert isinstance(test, AttributeDict)
+        assert test.test.nested == 1
+
     def test_to_json(self):
         self.ad.test = 1
         test = self.ad.to_json()
@@ -184,3 +190,10 @@ class TestFallbackAttributeDict:
 
     def test___getitem__(self):
         assert self.ad["a"]["b"]["c"] == {}
+
+    def test_from_json(self):
+        test = FallbackAttributeDict.from_json('{"a": {"b": 1}}')
+        assert isinstance(test, FallbackAttributeDict)
+        assert isinstance(test.a, FallbackAttributeDict)
+        assert test.a.b == 1
+        assert test.a.c == {}
