@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 import copy
+import pytest
 
 from attd import AttributeDict
 from attd import FallbackAttributeDict
@@ -38,10 +39,28 @@ class TestAttributeDict:
         assert "test" not in self.ad
         assert not hasattr(self.ad, "test")
 
+    def test___delattr___missing(self):
+        with pytest.raises(AttributeError) as exc:
+            del self.ad.missing
+        assert str(exc.value) == (
+            "'AttributeDict' object has no attribute 'missing'")
+        assert exc.value.name == "missing"
+        assert exc.value.obj is self.ad
+        assert exc.value.__suppress_context__
+
     def test___getattr__(self):
         self.ad.test = 1
         assert self.ad.test == 1
         assert self.ad.test is self.ad["test"]
+
+    def test___getattr___missing(self):
+        with pytest.raises(AttributeError) as exc:
+            _ = self.ad.missing
+        assert str(exc.value) == (
+            "'AttributeDict' object has no attribute 'missing'")
+        assert exc.value.name == "missing"
+        assert exc.value.obj is self.ad
+        assert exc.value.__suppress_context__
 
     def test___init___nested(self):
         s = {1, 2}

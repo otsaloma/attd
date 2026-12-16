@@ -84,14 +84,22 @@ class AttributeDict(dict):
     def __delattr__(self, name):
         try:
             del self[name]
-        except KeyError as error:
-            raise AttributeError(str(error))
+        except KeyError:
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute '{name}'",
+                name=name,
+                obj=self,
+            ) from None
 
     def __getattr__(self, name):
         try:
             return self[name]
-        except KeyError as error:
-            raise AttributeError(str(error))
+        except KeyError:
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute '{name}'",
+                name=name,
+                obj=self,
+            ) from None
 
     def __ior__(self, other):
         self.update(other)
