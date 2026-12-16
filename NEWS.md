@@ -1,3 +1,8 @@
+# PENDING: attd 1.3
+
+- Reduce memory usage by defining `__slots__`
+- Speed up initialization, `copy`, `from_json` and union operators
+
 # 2026-12-15: attd 1.2
 
 - Speed up initialization, `from_json` and deepcopying
