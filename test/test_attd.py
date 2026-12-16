@@ -140,9 +140,11 @@ class TestAttributeDict:
         assert adc.a is adc
 
     def test_setdefault(self):
-        self.ad.setdefault("test", 1)
+        assert self.ad.setdefault("test", 1) == 1
         assert self.ad["test"] == 1
         assert self.ad.test is self.ad["test"]
+        assert self.ad.setdefault("test", 2) == 1
+        assert self.ad["test"] == 1
 
     def test_setdefault_nested(self):
         self.ad.setdefault("test", {"test": {"nested": 1}})

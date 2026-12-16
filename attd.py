@@ -35,11 +35,13 @@ class AttributeDict(dict):
 
     """Dictionary with attribute access to keys."""
 
+    __slots__ = ()
+
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        dict.__init__(self, *args, **kwargs)
         for key, value in self.items():
             if not isinstance(value, CONTAINERS): continue
-            super().__setitem__(key, self.__coerce(value))
+            dict.__setitem__(self, key, self.__coerce(value))
 
     def __coerce(self, value):
         if isinstance(value, self.__class__):
@@ -82,13 +84,13 @@ class AttributeDict(dict):
 
     def __delattr__(self, name):
         try:
-            return self.__delitem__(name)
+            del self[name]
         except KeyError as error:
             raise AttributeError(str(error))
 
     def __getattr__(self, name):
         try:
-            return self.__getitem__(name)
+            return self[name]
         except KeyError as error:
             raise AttributeError(str(error))
 
@@ -111,11 +113,12 @@ class AttributeDict(dict):
         return new
 
     def __setattr__(self, name, value):
-        return self.__setitem__(name, value)
+        self[name] = value
 
     def __setitem__(self, key, value):
-        value = self.__coerce(value)
-        return super().__setitem__(key, value)
+        if isinstance(value, CONTAINERS):
+            value = self.__coerce(value)
+        dict.__setitem__(self, key, value)
 
     def copy(self):
         new = dict.__new__(self.__class__)
@@ -123,12 +126,16 @@ class AttributeDict(dict):
         return new
 
     def setdefault(self, key, default=None):
-        default = self.__coerce(default)
-        return super().setdefault(key, default)
+        if key in self:
+            return self[key]
+        if isinstance(default, CONTAINERS):
+            default = self.__coerce(default)
+        dict.__setitem__(self, key, default)
+        return default
 
     def update(self, *args, **kwargs):
         other = self.__class__(*args, **kwargs)
-        return super().update(other)
+        dict.update(self, other)
 
     # Non-standard methods:
 
@@ -154,6 +161,8 @@ class AttributeDict(dict):
 class FallbackAttributeDict(AttributeDict):
 
     """Attribute dictionary returning {} for missing keys."""
+
+    __slots__ = ()
 
     def __missing__(self, key):
         return self.__class__()
