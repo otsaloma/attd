@@ -41,8 +41,8 @@ class AttributeDict(dict):
     def __init__(self, *args, **kwargs):
         dict.__init__(self, *args, **kwargs)
         for key, value in self.items():
-            if type(value) in SCALARS: continue
-            dict.__setitem__(self, key, self.__coerce(value))
+            if type(value) not in SCALARS:
+                dict.__setitem__(self, key, self.__coerce(value))
 
     def __coerce(self, value):
         if isinstance(value, self.__class__):
@@ -54,8 +54,8 @@ class AttributeDict(dict):
             new = dict.__new__(self.__class__)
             dict.update(new, value)
             for k, v in value.items():
-                if type(v) in SCALARS: continue
-                dict.__setitem__(new, k, self.__coerce(v))
+                if type(v) not in SCALARS:
+                    dict.__setitem__(new, k, self.__coerce(v))
             return new
         if isinstance(value, list):
             return [
