@@ -133,12 +133,9 @@ class AttributeDict(dict):
         return new
 
     def setdefault(self, key, default=None):
-        if key in self:
-            return self[key]
-        if type(default) not in SCALARS:
-            default = self.__coerce(default)
-        dict.__setitem__(self, key, default)
-        return default
+        if key not in self:
+            self[key] = default
+        return self[key]
 
     def update(self, *args, **kwargs):
         other = self.__class__(*args, **kwargs)
