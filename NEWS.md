@@ -1,7 +1,8 @@
-# PENDING: attd 1.3
+# 2026-12-18: attd 1.3
 
-- Reduce memory usage by defining `__slots__`
 - Speed up initialization, `copy`, `from_json` and union operators
+- Reduce memory usage by defining `__slots__`
+- Require Python ≥ 3.10
 
 # 2026-12-15: attd 1.2
 

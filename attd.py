@@ -27,7 +27,7 @@ import json
 
 __all__ = ("AttributeDict", "FallbackAttributeDict")
 
-__version__ = "1.2"
+__version__ = "1.3"
 
 # JSON scalars for a common-case fast path
 SCALARS = frozenset((bool, float, int, str, type(None)))
